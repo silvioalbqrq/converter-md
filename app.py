@@ -65,16 +65,22 @@ st.markdown("""
         color: #f0f6fc !important;
     }
 
-    /* Alertas (st.info/warning/success/error): texto azul-escuro sobre fundo escuro = ilegível */
-    div[data-testid="stAlert"] {
+    /* Alertas: o fundo CLARO padrao do Streamlit apagava o texto claro (caixa vazia).
+       Forca fundo escuro no container E nos tipos (os testids variam por versao). */
+    div[data-testid="stAlert"], div[data-testid*="Alert"],
+    div[data-testid="stInfo"], div[data-testid="stSuccess"],
+    div[data-testid="stWarning"], div[data-testid="stError"] {
         background-color: #161b22 !important;
         border: 1px solid #30363d !important;
         border-radius: 8px !important;
+        color: #c9d1d9 !important;
     }
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span,
-    div[data-testid="stAlert"] div {
-        color: #f0f6fc !important;
+    div[data-testid="stAlert"] p, div[data-testid="stAlert"] span, div[data-testid="stAlert"] div,
+    div[data-testid="stInfo"] p, div[data-testid="stInfo"] span, div[data-testid="stInfo"] div,
+    div[data-testid="stSuccess"] p, div[data-testid="stSuccess"] span, div[data-testid="stSuccess"] div,
+    div[data-testid="stWarning"] p, div[data-testid="stWarning"] span, div[data-testid="stWarning"] div,
+    div[data-testid="stError"] p, div[data-testid="stError"] span, div[data-testid="stError"] div {
+        color: #c9d1d9 !important;
     }
     /* Mantém a faixinha lateral colorida de cada tipo via borda esquerda */
     div[data-testid="stInfo"] { border-left: 4px solid #1f6beb !important; }

@@ -14,6 +14,8 @@ Uma aplicação web moderna para conversão rápida de documentos, planilhas e a
 - 🌐 **Aplicação Web (Streamlit):** [MarkItDown Web App](https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app)
 - 📄 **Landing Page (GitHub Pages):** [Página Oficial do Projeto](https://silvioalbqrq.github.io/converter-md/)
 
+> **Atenção:** o app no Streamlit Cloud pode **dormir após inatividade**. Nesse caso, clique em **“Yes, get this app back up!”**, aguarde o botão, e o cold start (~1 min) antes de enviar arquivos.
+
 ---
 
 ## 📂 Formatos Suportados
@@ -56,3 +58,20 @@ Caso queira rodar a aplicação na sua máquina local:
    ```bash
    git clone [https://github.com/silvioalbqrq/converter-md.git](https://github.com/silvioalbqrq/converter-md.git)
    cd converter-md
+   pip install -r requirements.txt
+   streamlit run app.py
+```
+
+> O limite de upload (50 MB/arquivo) é aplicado no servidor via `.streamlit/config.toml` (`maxUploadSize = 50`) e conferido de novo no `app.py`.
+
+## 🧪 Testes
+
+```bash
+node --check sw.js && python -m py_compile app.py
+python scripts/test_dados.py
+# CI (.github/workflows/ci.yml): os dois comandos acima
+```
+
+## 🗃️ Versão de cache (landing)
+
+A versão aparece em dois pontos: `<meta name="asset-v">` no `index.html` e `VERSION` no `sw.js`. `python scripts/test_dados.py` falha se divergirem. Ao publicar uma nova versão, atualize os dois juntos. O service worker usa `network-first` para a navegação e `cache-first` para fontes/ícones; o tema é escuro fixo (`color-scheme: dark`) e as fontes Plus Jakarta Sans/JetBrains Mono são auto-hospedadas em `assets/fonts/` (licenças OFL).

@@ -20,14 +20,17 @@
   <meta name="twitter:title" content="MarkItDown Web — Conversor para Markdown">
   <meta name="twitter:description" content="Converta documentos para .md pronto para LLMs e docs.">
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231C1917'/%3E%3Crect x='0' y='86' width='100' height='8' fill='%23059669'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white'>M</text></svg>">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209a">
+  <meta name="color-scheme" content="dark">
+  <meta name="asset-v" content="20261209a">
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="site.webmanifest">
 
   <style>
+    @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
     :root {
+      color-scheme: dark;
       --bg-color: #1C1917;
       --card-bg: #292524;
       --border-color: #44403C;
@@ -63,6 +66,11 @@
       outline-offset: 3px;
       border-radius: 4px;
     }
+    .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:-9999px;top:0;background:#fff;color:#1C1917;padding:.6rem 1rem;z-index:99;border-radius:0 0 10px 0;font-weight:700}
+    .skip:focus{left:0}
+    #conteudo:focus{outline:none}
+    .cold-note{font-size:.82rem;color:var(--text-muted);margin-top:14px}
 
     nav {
       display: flex;
@@ -120,7 +128,7 @@
     .cta-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
     .btn-primary {
-      background-color: var(--accent-color);
+      background-color: var(--accent-hover);
       color: #ffffff;
       padding: 16px 32px;
       border-radius: 8px;
@@ -134,7 +142,7 @@
       transition: all 0.2s ease;
       border: 1px solid rgba(240,246,252,.1);
     }
-    .btn-primary:hover { background-color: var(--accent-hover); transform: translateY(-2px); }
+    .btn-primary:hover { background-color: #065f46; transform: translateY(-2px); }
 
     .btn-secondary {
       background-color: transparent;
@@ -210,7 +218,7 @@
       border-radius: 8px;
       overflow: hidden;
     }
-    .demo-pane header {
+    .demo-pane .demo-head {
       font-size: 0.8rem;
       font-family: var(--font-mono);
       color: var(--text-muted);
@@ -306,9 +314,14 @@
       .demo-grid { grid-template-columns: 1fr; }
       footer { flex-direction: column; text-align: center; align-items: center; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *,*::before,*::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body id="topo">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <nav aria-label="Navegação principal">
     <a href="#topo" class="logo" aria-label="MarkItDown Web - início">
@@ -324,6 +337,7 @@
     </div>
   </nav>
 
+  <main id="conteudo" tabindex="-1">
   <section class="hero">
     <p class="hero-eyebrow">VMF Contabilidade · <a href="https://silvioalbqrq.github.io/portal-fiscal/">Hub Fiscal</a></p>
     <span class="pill">⚡ Microsoft MarkItDown Engine</span>
@@ -331,13 +345,15 @@
     <p>Transforme PDFs, planilhas, documentos Word e textos em arquivos <code>.md</code> limpos e prontos para uso em LLMs e documentações.</p>
 
     <div class="cta-group">
-      <a href="https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app" target="_blank" rel="noopener" class="btn-primary" aria-label="Abrir conversor no Streamlit em nova aba">
+      <a href="https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app" target="_blank" rel="noopener" class="btn-primary">
         🚀 Abrir Conversor no Streamlit
       </a>
-      <a href="https://github.com/silvioalbqrq/converter-md" target="_blank" rel="noopener" class="btn-secondary" aria-label="Ver código fonte no GitHub em nova aba">
+      <a href="https://github.com/silvioalbqrq/converter-md" target="_blank" rel="noopener" class="btn-secondary">
         ⭐ Ver no GitHub
       </a>
     </div>
+
+    <p class="cold-note">O app roda no Streamlit Cloud e pode estar dormindo após inatividade: nesse caso, clique em <strong>“Yes, get this app back up!”</strong> e aguarde o carregamento (cold start de ~1 min).</p>
 
     <div class="stats" aria-label="Destaques">
       <span><strong>12</strong> formatos</span>
@@ -349,7 +365,7 @@
   </section>
 
   <div class="card" id="formatos">
-    <h2>📂 Formatos Suportados</h2>
+    <h2><span aria-hidden="true">📂</span> Formatos Suportados</h2>
     <p class="subtitle">Mesma lista aceita pelo app Streamlit (<code>app.py</code>). Total: 12 extensões.</p>
     <div class="formats-grid">
       <div class="format-card">
@@ -395,11 +411,11 @@
   </div>
 
   <div class="card" id="exemplo">
-    <h2>🔄 Exemplo: antes → depois</h2>
+    <h2><span aria-hidden="true">🔄</span> Exemplo: antes → depois</h2>
     <p class="subtitle">A engine extrai texto e converte tabelas, títulos e listas para Markdown estruturado.</p>
     <div class="demo-grid">
       <div class="demo-pane">
-        <header><span>relatorio.pdf</span><span>ANTES</span></header>
+        <div class="demo-head"><span>relatorio.pdf</span><span>ANTES</span></div>
 <pre>Relatório Trimestral
 Receita por Região
 
@@ -411,7 +427,7 @@ Nordeste ... R$ 42.500
 • Crescimento de 12%</pre>
       </div>
       <div class="demo-pane">
-        <header><span>relatorio.md</span><span>DEPOIS ✓</span></header>
+        <div class="demo-head"><span>relatorio.md</span><span>DEPOIS ✓</span></div>
 <pre><span class="md-h"># Relatório Trimestral</span>
 
 <span class="md-h">## Receita por Região</span>
@@ -429,56 +445,57 @@ Nordeste ... R$ 42.500
   </div>
 
   <div class="card" id="como-funciona">
-    <h2>⚙️ Como funciona</h2>
+    <h2><span aria-hidden="true">⚙️</span> Como funciona</h2>
     <p class="subtitle">3 passos, sem instalar nada.</p>
     <div class="steps">
       <div class="step">
         <span class="num">1</span>
-        <h3>📤 Upload</h3>
+        <h3><span aria-hidden="true">📤</span> Upload</h3>
         <p>Arraste um ou vários arquivos no app Streamlit. Suporte a múltiplos de uma vez.</p>
       </div>
       <div class="step">
         <span class="num">2</span>
-        <h3>⚡ Conversão</h3>
+        <h3><span aria-hidden="true">⚡</span> Conversão</h3>
         <p>A engine MarkItDown extrai texto e preserva tabelas, listas e títulos.</p>
       </div>
       <div class="step">
         <span class="num">3</span>
-        <h3>📥 Preview &amp; Download</h3>
+        <h3><span aria-hidden="true">📥</span> Preview &amp; Download</h3>
         <p>Visualize o Markdown na tela, baixe o <code>.md</code> ou acompanhe no histórico da sessão.</p>
       </div>
     </div>
   </div>
 
   <div class="card" id="recursos">
-    <h2>✨ Por que usar?</h2>
+    <h2><span aria-hidden="true">✨</span> Por que usar?</h2>
     <ul class="features">
-      <li>📑 <strong>Múltiplos arquivos:</strong> converta vários documentos simultaneamente.</li>
-      <li>👁️ <strong>Preview em tempo real:</strong> veja o resultado antes de baixar.</li>
-      <li>📜 <strong>Histórico da sessão:</strong> acompanhe na barra lateral o que já foi convertido.</li>
-      <li>🌙 <strong>Dark mode GitHub:</strong> mesma identidade visual clara e escura.</li>
-      <li>☁️ <strong>Zero instalação:</strong> processamento 100% na nuvem via Streamlit Cloud.</li>
+      <li><span aria-hidden="true">📑</span> <strong>Múltiplos arquivos:</strong> converta vários documentos simultaneamente.</li>
+      <li><span aria-hidden="true">👁️</span> <strong>Preview em tempo real:</strong> veja o resultado antes de baixar.</li>
+      <li><span aria-hidden="true">📜</span> <strong>Histórico da sessão:</strong> acompanhe na barra lateral o que já foi convertido.</li>
+      <li><span aria-hidden="true">🌙</span> <strong>Dark mode GitHub:</strong> mesma identidade visual clara e escura.</li>
+      <li><span aria-hidden="true">☁️</span> <strong>Zero instalação:</strong> processamento 100% na nuvem via Streamlit Cloud.</li>
     </ul>
   </div>
 
   <div class="card" id="privacidade">
-    <h2>🔒 Privacidade &amp; Limites</h2>
+    <h2><span aria-hidden="true">🔒</span> Privacidade &amp; Limites</h2>
     <p class="subtitle">Transparência sobre o que o app faz com seus arquivos.</p>
     <div class="privacy-grid">
       <div>
-        <strong>🔐 Seus arquivos</strong>
+        <strong><span aria-hidden="true">🔐</span> Seus arquivos</strong>
         Processamento temporário na sessão do Streamlit Cloud. Não há armazenamento permanente pelo app — baixe o .md logo após converter.
       </div>
       <div>
-        <strong>📏 Limites</strong>
+        <strong><span aria-hidden="true">📏</span> Limites</strong>
         Ideal para documentos corporativos comuns. Arquivos muito grandes, PDFs escaneados sem OCR ou ZIPs com centenas de arquivos podem falhar ou demorar.
       </div>
       <div>
-        <strong>🤖 Para LLMs</strong>
+        <strong><span aria-hidden="true">🤖</span> Para LLMs</strong>
         A saída é Markdown limpo, ideal para RAG, embeddings, ChatGPT, Claude e documentação em GitHub/MkDocs.
       </div>
     </div>
   </div>
+  </main>
 
   <footer>
     <div>© <span id="ano">2026</span> MarkItDown Web · MIT · <strong>VMF Contabilidade</strong></div>
@@ -492,6 +509,11 @@ Nordeste ... R$ 42.500
 
   <script>
     document.getElementById('ano').textContent = new Date().getFullYear();
+    if ('serviceWorker' in navigator) {
+      const registrarSW = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+      if ('requestIdleCallback' in window) requestIdleCallback(registrarSW, { timeout: 4000 });
+      else window.addEventListener('load', registrarSW, { once: true });
+    }
   </script>
 
 </body>
