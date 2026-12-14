@@ -17,7 +17,7 @@ from md_convert import FORMATS_MD, convert_md
 
 # 1. Configuração da página e tema
 st.set_page_config(
-    page_title="MarkItDown Web - Conversor para Markdown",
+    page_title="Conversor ⇄ Markdown — MarkItDown Web",
     page_icon="📝",
     layout="centered",
     initial_sidebar_state="expanded"

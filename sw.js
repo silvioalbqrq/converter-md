@@ -1,6 +1,6 @@
 /* Service worker — cache do shell da landing para uso offline.
    Ao publicar uma nova versão, atualize VERSION junto com <meta name="asset-v">. */
-const VERSION = "20261214a";
+const VERSION = "20261214b";
 const SHELL = `convmd-shell-${VERSION}`;
 
 const CORE = [

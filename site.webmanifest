@@ -1,7 +1,7 @@
 {
-  "name": "MarkItDown Web — Conversor para Markdown",
-  "short_name": "MarkItDown Web",
-  "description": "Converta PDF, DOCX, PPTX, XLSX, CSV, JSON, XML, HTML e ZIP para Markdown limpo com a engine Microsoft MarkItDown.",
+  "name": "Conversor ⇄ Markdown",
+  "short_name": "Conversor ⇄ MD",
+  "description": "Converta arquivos para Markdown — e .md de volta para PDF, Word, Excel e mais. Grátis, online.",
   "id": "./",
   "lang": "pt-BR",
   "start_url": "./",

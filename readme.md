@@ -1,4 +1,4 @@
-# 📝 MarkItDown Web — Conversor de Arquivos ⇄ Markdown (.md)
+# 📝 Conversor ⇄ Markdown (.md) — MarkItDown Web
 
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -11,7 +11,7 @@ Uma aplicação web moderna para conversão rápida de documentos, planilhas e a
 
 ## 🚀 Acesse a Aplicação Online
 
-- 🌐 **Aplicação Web (Streamlit):** [MarkItDown Web App](https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app)
+- 🌐 **Aplicação Web (Streamlit):** [Conversor ⇄ Markdown](https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app)
 - 📄 **Landing Page (GitHub Pages):** [Página Oficial do Projeto](https://silvioalbqrq.github.io/converter-md/)
 
 > **Atenção:** o app no Streamlit Cloud pode **dormir após inatividade**. Nesse caso, clique em **“Yes, get this app back up!”**, aguarde o botão, e o cold start (~1 min) antes de enviar arquivos.
