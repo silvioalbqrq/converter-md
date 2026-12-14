@@ -13,6 +13,8 @@ except ImportError as e:
     MARKITDOWN_DISPONIVEL = False
     MARKITDOWN_ERRO = str(e)
 
+from md_convert import FORMATS_MD, convert_md
+
 # 1. Configuração da página e tema
 st.set_page_config(
     page_title="MarkItDown Web - Conversor para Markdown",
@@ -180,11 +182,12 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 3. Cabeçalho e contexto
-st.title("📝 Conversor para Markdown (.md)")
-st.caption("⚡ Powered by **Microsoft MarkItDown Engine**")
+st.title("📝 Conversor ⇄ Markdown (.md)")
+st.caption("⚡ Powered by **Microsoft MarkItDown Engine** · e conversor reverso `.md → arquivo`")
 
 st.info(
-    "Este conversor transforma documentos, planilhas e arquivos web em código Markdown (.md) limpo e estruturado. "
+    "Duas direções: **arquivo → Markdown** (PDF, Word, Excel, HTML… viram `.md` limpo) e "
+    "**Markdown → arquivo** (`.md` vira PDF, DOCX, PPTX, XLSX, XLS, CSV, JSON, XML, HTML ou TXT). "
     f"Limite de **{MAX_MB_POR_ARQUIVO} MB por arquivo**. Na primeira abertura o Streamlit Cloud gratuito pode levar ~1 min (cold start)."
 )
 
@@ -195,15 +198,17 @@ with st.expander("📂 Categorias e Formatos Aceitos", expanded=True):
     * 📊 **Planilhas & Dados:** <span class="badge-data">.xlsx</span> <span class="badge-data">.xls</span> <span class="badge-data">.csv</span> <span class="badge-data">.json</span> <span class="badge-data">.xml</span>
     * 🌐 **Web & Texto:** <span class="badge-web">.html</span> <span class="badge-web">.htm</span> <span class="badge-web">.txt</span>
     * 📦 **Compactados:** <span class="badge-zip">.zip</span>
+    * ↩️ **Saída a partir de .md** (modo "Markdown → Arquivo"): <span class="badge-doc">.pdf</span> <span class="badge-doc">.docx</span> <span class="badge-doc">.pptx</span> <span class="badge-data">.xlsx</span> <span class="badge-data">.xls</span> <span class="badge-data">.csv</span> <span class="badge-data">.json</span> <span class="badge-data">.xml</span> <span class="badge-web">.html</span> <span class="badge-web">.txt</span>
     """, unsafe_allow_html=True)
 
 # 5. Sidebar com "Como Funciona" e Histórico
 with st.sidebar:
     st.header("⚙️ Como Funciona")
     st.markdown("""
-    1. **Upload:** Envie um ou mais arquivos (até 50 MB cada).
-    2. **Conversão:** A engine extrai o texto e preserva tabelas/listas.
-    3. **Download/Cópia:** Baixe o arquivo `.md` ou copie o código direto.
+    1. **Direção:** Escolha no topo: arquivo → Markdown ou Markdown → arquivo.
+    2. **Upload:** Envie um ou mais arquivos (até 50 MB cada).
+    3. **Conversão:** A engine preserva texto, tabelas e listas.
+    4. **Download:** Baixe o arquivo convertido (`.md`, PDF, DOCX, planilha…) direto.
     """)
     st.divider()
     st.markdown("🔗 **Links Úteis**")
@@ -214,8 +219,16 @@ with st.sidebar:
 if "historico" not in st.session_state:
     st.session_state.historico = []
 
+# Direção da conversão (o sentido reverso não depende da engine MarkItDown)
+MODO_PARA_MD = "Arquivo → Markdown (.md)"
+modo = st.radio(
+    "Direção da conversão:",
+    [MODO_PARA_MD, "Markdown (.md) → Arquivo"],
+    horizontal=True,
+)
+
 # Aviso crítico se a engine não instalou (antes falhava em silêncio)
-if not MARKITDOWN_DISPONIVEL:
+if modo == MODO_PARA_MD and not MARKITDOWN_DISPONIVEL:
     st.error(
         "❌ Engine `markitdown` não instalada no servidor. "
         "Verifique o `requirements.txt` e faça redeploy no Streamlit Cloud."
@@ -237,15 +250,22 @@ def _build_zip(historico: list) -> bytes:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         usados = set()
         for item in historico:
-            nome_base = os.path.splitext(item["nome"])[0] or "arquivo"
-            nome_md = f"{nome_base}.md"
+            # Sentido reverso guarda bytes + extensão; o clássico guarda o texto .md
+            if "dados" in item:
+                nome_base = os.path.splitext(item.get("saida", item["nome"]))[0] or "arquivo"
+                nome_saida = f"{nome_base}{item.get('ext', '.md')}"
+                dados = item["dados"]
+            else:
+                nome_base = os.path.splitext(item["nome"])[0] or "arquivo"
+                nome_saida = f"{nome_base}.md"
+                dados = item.get("conteudo", "")
             # Evita sobrescrever dentro do zip se houver nomes repetidos
-            i = 1
-            while nome_md in usados:
+            nome_unico, i = nome_saida, 1
+            while nome_unico in usados:
                 i += 1
-                nome_md = f"{nome_base}-{i}.md"
-            usados.add(nome_md)
-            zf.writestr(nome_md, item.get("conteudo", ""))
+                nome_unico = f"{nome_base}-{i}{os.path.splitext(nome_saida)[1]}"
+            usados.add(nome_unico)
+            zf.writestr(nome_unico, dados)
     buf.seek(0)
     return buf.getvalue()
 
@@ -256,11 +276,14 @@ extensoes_permitidas = [
     "json", "xml", "html", "htm", "txt", "zip"
 ]
 
-uploaded_files = st.file_uploader(
-    f"Arraste e solte seus arquivos aqui (múltiplos, até {MAX_MB_POR_ARQUIVO} MB cada)",
-    type=extensoes_permitidas,
-    accept_multiple_files=True
-)
+uploaded_files = []
+if modo == MODO_PARA_MD:
+    uploaded_files = st.file_uploader(
+        f"Arraste e solte seus arquivos aqui (múltiplos, até {MAX_MB_POR_ARQUIVO} MB cada)",
+        type=extensoes_permitidas,
+        accept_multiple_files=True,
+        key="uploader_para_md",
+    ) or []
 
 if uploaded_files:
     md = MarkItDown()
@@ -344,13 +367,90 @@ if uploaded_files:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
 
+# 8. Sentido reverso: .md → PDF/DOCX/PPTX/XLSX/XLS/CSV/JSON/XML/HTML/TXT
+if modo != MODO_PARA_MD:
+    st.caption(
+        "Envie arquivos `.md`: para cada um, escolha o formato de saída e baixe. "
+        "CSV/planilhas usam as tabelas do Markdown (sem tabela, uma coluna por bloco de texto); "
+        "JSON/XML são a estrutura (títulos, parágrafos, listas, tabelas, código); "
+        "no PPTX, títulos `#`/`##` viram slides."
+    )
+    arquivos_md = st.file_uploader(
+        f"Arraste seus arquivos .md aqui (múltiplos, até {MAX_MB_POR_ARQUIVO} MB cada)",
+        type=["md", "markdown"],
+        accept_multiple_files=True,
+        key="uploader_de_md",
+    ) or []
+
+    for file in arquivos_md:
+        uid = _file_uid(file)
+        tamanho = getattr(file, "size", 0) or len(file.getvalue())
+
+        st.divider()
+        st.subheader(f"📝 Arquivo: {file.name}")
+
+        if tamanho > MAX_BYTES:
+            st.warning(
+                f"⚠️ `{file.name}` tem {tamanho / 1024 / 1024:.1f} MB e excede o limite de "
+                f"{MAX_MB_POR_ARQUIVO} MB. Divida o arquivo antes de enviar."
+            )
+            continue
+
+        try:
+            texto_md = file.getvalue().decode("utf-8-sig")
+        except UnicodeDecodeError:
+            st.error(f"❌ `{file.name}` não é texto UTF-8 válido (abrir como .md num editor de texto resolve).")
+            continue
+
+        if not texto_md.strip():
+            st.warning(f"Nenhum conteúdo em `{file.name}`.")
+            continue
+
+        formato = st.selectbox(
+            "Converter para:",
+            options=list(FORMATS_MD),
+            format_func=lambda f: FORMATS_MD[f][0],
+            key=f"mdformato_{uid}",
+        )
+        nome_base = os.path.splitext(file.name)[0] or "arquivo"
+        _, ext_saida, mime_saida = FORMATS_MD[formato]
+
+        with st.spinner(f"Convertendo {file.name} para {ext_saida}..."):
+            try:
+                dados_saida = convert_md(texto_md, formato)
+            except Exception as e:
+                st.error(f"Erro ao converter {file.name}: {str(e)}")
+                continue
+
+        st.success("Conversão concluída com sucesso!")
+        st.caption(f"{len(texto_md):,} caracteres · {len(dados_saida) / 1024:.1f} KB em {ext_saida}")
+        st.download_button(
+            label=f"📥 Baixar {nome_base}{ext_saida}",
+            data=dados_saida,
+            file_name=f"{nome_base}{ext_saida}",
+            mime=mime_saida,
+            key=f"dlmd_{uid}_{formato}",
+        )
+
+        uid_saida = f"{uid}-{formato}"
+        if uid_saida not in [h.get("uid") for h in st.session_state.historico]:
+            st.session_state.historico.append(
+                {"uid": uid_saida, "nome": file.name, "saida": f"{nome_base}{ext_saida}",
+                 "dados": dados_saida, "ext": ext_saida}
+            )
+
 # Display do Histórico na Sidebar + ações globais
 if st.session_state.historico:
     st.sidebar.divider()
     st.sidebar.subheader("📜 Histórico da Sessão")
     for item in st.session_state.historico:
-        kb = len(item.get("conteudo", "").encode("utf-8")) / 1024
-        st.sidebar.text(f"• {item['nome']} ({kb:.0f} KB)")
+        if "dados" in item:
+            kb = len(item["dados"]) / 1024
+            rotulo = f"{item['nome']} → {item.get('saida', '')}"
+        else:
+            kb = len(item.get("conteudo", "").encode("utf-8")) / 1024
+            rotulo = item["nome"]
+        st.sidebar.text(f"• {rotulo} ({kb:.0f} KB)")
 
     col_h1, col_h2 = st.sidebar.columns(2)
     with col_h1:

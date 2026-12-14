@@ -1,11 +1,11 @@
-# 📝 MarkItDown Web — Conversor de Arquivos para Markdown (.md)
+# 📝 MarkItDown Web — Conversor de Arquivos ⇄ Markdown (.md)
 
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)
 ![Microsoft Engine](https://img.shields.io/badge/Microsoft%20MarkItDown-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)
 
-Uma aplicação web moderna para conversão rápida de documentos, planilhas e arquivos estruturados para **Markdown (`.md`)**. O projeto é construído em Python e impulsionado pela biblioteca oficial **MarkItDown da Microsoft**, permitindo a geração de textos limpos e preservando a estrutura de tabelas, listas e títulos.
+Uma aplicação web moderna para conversão rápida de documentos, planilhas e arquivos estruturados para **Markdown (`.md`)** — e, no sentido inverso, de **`.md` para arquivo** (PDF, Word, PowerPoint, Excel, CSV, JSON, XML, HTML, TXT). O projeto é construído em Python e impulsionado pela biblioteca oficial **MarkItDown da Microsoft**, permitindo a geração de textos limpos e preservando a estrutura de tabelas, listas e títulos.
 
 ---
 
@@ -29,11 +29,31 @@ A ferramenta suporta a conversão dos principais formatos de documentos corporat
 | **🌐 Web & Texto** | `.html`, `.htm`, `.txt` |
 | **📦 Arquivos Compactados** | `.zip` *(extrai e converte o conteúdo interno)* |
 
+### ↩️ Saída a partir de `.md` (modo "Markdown → Arquivo")
+
+Envie um ou mais `.md`, escolha o formato por arquivo e baixe. Conversor em `md_convert.py`
+(parser Markdown básico: títulos, parágrafos, listas, tabelas GFM, blocos de código e
+negrito/itálico/código/link inline).
+
+| Saída | Observação |
+| :--- | :--- |
+| `.pdf` | Títulos, listas, tabelas e código (fontes Latin-1; emoji vira `?`) |
+| `.docx` | Estilos de título/lista, tabela com grade, links clicáveis |
+| `.pptx` | Títulos `#`/`##` viram slides; 1 tabela por slide (texto puro nas células) |
+| `.xlsx` / `.xls` | Uma aba por tabela do Markdown (sem tabela: aba única, 1 coluna). `.xls` é o formato legado (máx. 65.536 linhas/aba) |
+| `.csv` | Delimitador `;` + BOM UTF-8 (abre direto no Excel pt-BR); usa as tabelas do documento |
+| `.json` / `.xml` | Estrutura do documento: títulos, parágrafos, listas, tabelas e blocos de código (texto puro, sem formatação inline) |
+| `.html` / `.txt` | Página autônoma com CSS mínimo / texto sem sintaxe Markdown |
+
+> Limites do parser básico: sem títulos Setext (`===`), sem HTML embutido, imagens viram o
+> texto alternativo, sem listas aninhadas. Nada é enviado a servidor externo — tudo roda na sessão.
+
 ---
 
 ## ✨ Funcionalidades Principais
 
 - **Suporte a Múltiplos Arquivos:** Arraste e converta vários documentos simultaneamente.
+- **Dois sentidos:** arquivo → `.md` (MarkItDown) e `.md` → arquivo (PDF/DOCX/PPTX/XLSX/XLS/CSV/JSON/XML/HTML/TXT), formato escolhido por arquivo.
 - **Preview em Tempo Real:** Visualize o resultado em Markdown diretamente na tela antes de realizar o download.
 - **Histórico da Sessão:** Acompanhe na barra lateral os arquivos que já foram convertidos durante o uso.
 - **Interface em Dark Mode:** Design escuro padronizado com a identidade visual do GitHub.
@@ -67,9 +87,11 @@ Caso queira rodar a aplicação na sua máquina local:
 ## 🧪 Testes
 
 ```bash
-node --check sw.js && python -m py_compile app.py
+node --check sw.js && python -m py_compile app.py md_convert.py
 python scripts/test_dados.py
-# CI (.github/workflows/ci.yml): os dois comandos acima
+pip install python-docx python-pptx openpyxl reportlab xlwt   # só para o teste reverso
+python scripts/test_conversao_md.py
+# CI (.github/workflows/ci.yml): sintaxe + os dois testes acima
 ```
 
 ## 🗃️ Versão de cache (landing)

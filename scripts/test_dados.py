@@ -72,6 +72,16 @@ def main() -> int:
     checar(os.path.isfile(os.path.join(REPO, ".streamlit", "config.toml")),
            ".streamlit/config.toml (maxUploadSize) presente")
 
+    print("Sentido reverso (.md -> arquivo)")
+    checar("Markdown (.md) → Arquivo" in app, "app expoe o modo Markdown -> Arquivo")
+    checar("from md_convert import" in app and os.path.isfile(os.path.join(REPO, "md_convert.py")),
+           "app importa md_convert.py presente no repo")
+    checar("Markdown (.md) → Arquivo" in html, "landing anuncia a conversao reversa")
+    sys.path.insert(0, REPO)
+    from md_convert import FORMATS_MD  # noqa: E402  (stdlib-only na importacao)
+    checar(list(FORMATS_MD) == ["pdf", "docx", "pptx", "xlsx", "xls", "csv", "json", "xml", "html", "txt"],
+           "md_convert expoe os 10 formatos de saida")
+
     if falhas:
         print(f"\n{len(falhas)} falha(s).")
         return 1

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MarkItDown Web — Conversor de Arquivos para Markdown (.md)</title>
-  <meta name="description" content="Converta PDF, DOCX, PPTX, XLSX, CSV, JSON, XML, HTML e ZIP para Markdown limpo com a engine Microsoft MarkItDown. Grátis, online, ideal para LLMs e documentação.">
-  <meta name="keywords" content="markdown, conversor pdf para markdown, markitdown, docx para md, llm, streamlit, python">
+  <title>MarkItDown Web — Conversor de Arquivos ⇄ Markdown (.md)</title>
+  <meta name="description" content="Converta PDF, DOCX, PPTX, XLSX, CSV, JSON, XML, HTML e ZIP para Markdown limpo — e .md de volta para PDF, Word, Excel, PowerPoint e mais. Grátis, online, ideal para LLMs e documentação.">
+  <meta name="keywords" content="markdown, conversor pdf para markdown, markdown para pdf, markitdown, docx para md, md para docx, llm, streamlit, python">
   <meta name="author" content="silvioalbqrq">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#1C1917">
@@ -13,16 +13,16 @@
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="MarkItDown Web — Conversor de Arquivos para Markdown">
-  <meta property="og:description" content="PDF, Word, Excel e HTML → .md limpo em segundos. Powered by Microsoft MarkItDown.">
+  <meta property="og:title" content="MarkItDown Web — Conversor de Arquivos ⇄ Markdown">
+  <meta property="og:description" content="PDF, Word, Excel e HTML → .md limpo — e .md → PDF/DOCX/planilha em segundos. Powered by Microsoft MarkItDown.">
   <meta property="og:url" content="https://silvioalbqrq.github.io/converter-md/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="MarkItDown Web — Conversor para Markdown">
-  <meta name="twitter:description" content="Converta documentos para .md pronto para LLMs e docs.">
+  <meta name="twitter:title" content="MarkItDown Web — Conversor ⇄ Markdown">
+  <meta name="twitter:description" content="Converta documentos para .md — e .md de volta para PDF, Word, Excel e mais.">
 
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209a">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261214a">
   <meta name="color-scheme" content="dark">
-  <meta name="asset-v" content="20261209a">
+  <meta name="asset-v" content="20261214a">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="site.webmanifest">
 
@@ -341,8 +341,8 @@
   <section class="hero">
     <p class="hero-eyebrow">VMF Contabilidade · <a href="https://silvioalbqrq.github.io/portal-fiscal/">Hub Fiscal</a></p>
     <span class="pill">⚡ Microsoft MarkItDown Engine</span>
-    <h1>Conversão rápida de documentos para Markdown</h1>
-    <p>Transforme PDFs, planilhas, documentos Word e textos em arquivos <code>.md</code> limpos e prontos para uso em LLMs e documentações.</p>
+    <h1>Conversão de documentos ⇄ Markdown, nos dois sentidos</h1>
+    <p>Transforme PDFs, planilhas, documentos Word e textos em arquivos <code>.md</code> limpos para LLMs e documentações — e converta um <code>.md</code> de volta para PDF, Word, PowerPoint, Excel, CSV, JSON, XML, HTML ou TXT.</p>
 
     <div class="cta-group">
       <a href="https://converter-md-jk65fzh9pdegoulqwadwul.streamlit.app" target="_blank" rel="noopener" class="btn-primary">
@@ -356,7 +356,7 @@
     <p class="cold-note">O app roda no Streamlit Cloud e pode estar dormindo após inatividade: nesse caso, clique em <strong>“Yes, get this app back up!”</strong> e aguarde o carregamento (cold start de ~1 min).</p>
 
     <div class="stats" aria-label="Destaques">
-      <span><strong>12</strong> formatos</span>
+      <span><strong>2</strong> sentidos · <strong>12+</strong> formatos</span>
       <span>•</span>
       <span><strong>100%</strong> na nuvem</span>
       <span>•</span>
@@ -366,7 +366,7 @@
 
   <div class="card" id="formatos">
     <h2><span aria-hidden="true">📂</span> Formatos Suportados</h2>
-    <p class="subtitle">Mesma lista aceita pelo app Streamlit (<code>app.py</code>). Total: 12 extensões.</p>
+    <p class="subtitle">Entrada no app Streamlit (<code>app.py</code>): 12 extensões. Saída a partir de <code>.md</code>: 10 formatos.</p>
     <div class="formats-grid">
       <div class="format-card">
         <strong>📄 Documentos</strong>
@@ -407,12 +407,29 @@
         </div>
         <span class="count">Extrai e converte o conteúdo interno</span>
       </div>
+
+      <div class="format-card">
+        <strong>↩️ Markdown (.md) → Arquivo</strong>
+        <div class="badges">
+          <span class="badge-doc">.pdf</span>
+          <span class="badge-doc">.docx</span>
+          <span class="badge-doc">.pptx</span>
+          <span class="badge-data">.xlsx</span>
+          <span class="badge-data">.xls</span>
+          <span class="badge-data">.csv</span>
+          <span class="badge-data">.json</span>
+          <span class="badge-data">.xml</span>
+          <span class="badge-web">.html</span>
+          <span class="badge-web">.txt</span>
+        </div>
+        <span class="count">Modo “Markdown → Arquivo”: tabelas viram planilha/CSV, títulos viram slides</span>
+      </div>
     </div>
   </div>
 
   <div class="card" id="exemplo">
     <h2><span aria-hidden="true">🔄</span> Exemplo: antes → depois</h2>
-    <p class="subtitle">A engine extrai texto e converte tabelas, títulos e listas para Markdown estruturado.</p>
+    <p class="subtitle">A engine extrai texto e converte tabelas, títulos e listas para Markdown estruturado — e o caminho inverso (.md → arquivo) reaproveita essa mesma estrutura.</p>
     <div class="demo-grid">
       <div class="demo-pane">
         <div class="demo-head"><span>relatorio.pdf</span><span>ANTES</span></div>
@@ -456,7 +473,7 @@ Nordeste ... R$ 42.500
       <div class="step">
         <span class="num">2</span>
         <h3><span aria-hidden="true">⚡</span> Conversão</h3>
-        <p>A engine MarkItDown extrai texto e preserva tabelas, listas e títulos.</p>
+        <p>A engine MarkItDown extrai texto e preserva tabelas, listas e títulos. No sentido inverso, o <code>.md</code> é lido pela mesma estrutura e renderizado no formato escolhido.</p>
       </div>
       <div class="step">
         <span class="num">3</span>
@@ -474,6 +491,7 @@ Nordeste ... R$ 42.500
       <li><span aria-hidden="true">📜</span> <strong>Histórico da sessão:</strong> acompanhe na barra lateral o que já foi convertido.</li>
       <li><span aria-hidden="true">🌙</span> <strong>Dark mode GitHub:</strong> mesma identidade visual clara e escura.</li>
       <li><span aria-hidden="true">☁️</span> <strong>Zero instalação:</strong> processamento 100% na nuvem via Streamlit Cloud.</li>
+      <li><span aria-hidden="true">↩️</span> <strong>Sentido inverso:</strong> envie um <code>.md</code> e baixe em PDF, DOCX, PPTX, XLSX, XLS, CSV, JSON, XML, HTML ou TXT.</li>
     </ul>
   </div>
 
