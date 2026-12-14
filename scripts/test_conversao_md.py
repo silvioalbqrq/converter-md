@@ -20,7 +20,7 @@ from docx import Document  # noqa: E402
 from openpyxl import load_workbook  # noqa: E402
 from pptx import Presentation  # noqa: E402
 
-from md_convert import FORMATS_MD, convert_md  # noqa: E402
+from md_convert import FORMATS_MD, convert_md, inline_html, inline_plain, parse_markdown  # noqa: E402
 
 AMOSTRA = """# Relatório Trimestral
 
@@ -119,6 +119,41 @@ def main() -> int:
         checar(False, "formato invalido levanta ValueError")
     except ValueError:
         checar(True, "formato invalido levanta ValueError")
+
+    print("Regressoes da auditoria (formula, PPTX, CSV, inline, parser, link)")
+    cel = load_workbook(io.BytesIO(convert_md("| N | V |\n|---|---|\n| x | =2+5 |\n", "xlsx"))).active["B2"]
+    checar(cel.value == "'=2+5" and cel.data_type != "f", "xlsx: celula =... vira texto, nao formula")
+    csv_f = convert_md("| N | V |\n|---|---|\n| x | =2+5 |\n", "csv").decode("utf-8-sig")
+    checar(";'=2+5" in csv_f, "csv: celula =... escapada")
+
+    md8 = "# Titulo\n\n" + "\n".join(f"- item {i}" for i in range(8)) + "\n"
+    prs8 = Presentation(io.BytesIO(convert_md(md8, "pptx")))
+    checar(len(prs8.slides._sldIdLst) == 1
+           and "item 7" in prs8.slides[0].placeholders[1].text_frame.text,
+           "pptx: 8 topicos = 1 slide cheio, sem slide vazio")
+
+    linhas2 = list(csv.reader(io.StringIO(
+        convert_md("| A |\n|---|\n| 1 |\n\n| X | Y |\n|---|---|\n| 2 | 3 |\n", "csv").decode("utf-8-sig")),
+        delimiter=";"))
+    checar(linhas2 == [["A"], ["1"]], "csv: duas tabelas -> so a primeira")
+
+    checar(inline_plain("**bold *it* fim**") == "bold it fim"
+           and "<strong>" in inline_html("**bold *it* fim**")
+           and "*it*" not in inline_plain("**bold *it* fim**"),
+           "inline: negrito com italico dentro achata sem asteriscos")
+
+    blocos_g = parse_markdown("````\nlinha1\n```\nlinha2\n````\n")
+    checar(len(blocos_g) == 1 and blocos_g[0]["tipo"] == "codigo"
+           and blocos_g[0]["texto"] == "linha1\n```\nlinha2",
+           "parser: cerca de 4 nao fecha com 3")
+
+    blocos_h = parse_markdown("texto | solto\n---\n\nparagrafo normal\n")
+    checar(all(b["tipo"] != "tabela" for b in blocos_h),
+           "parser: --- depois de linha com | nao vira tabela")
+
+    html_js = convert_md("[x](javascript:alert(1))", "html").decode("utf-8")
+    checar("javascript:" not in html_js and ">x</a>" not in html_js,
+           "html: link javascript: vira so texto")
 
     if falhas:
         print(f"\n{len(falhas)} falha(s).")

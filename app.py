@@ -25,6 +25,8 @@ st.set_page_config(
 
 MAX_MB_POR_ARQUIVO = 50
 MAX_BYTES = MAX_MB_POR_ARQUIVO * 1024 * 1024
+MAX_ARQUIVOS = 20  # teto por envio: a VM gratuita e uma so para todos os visitantes
+MAX_HISTORICO = 20  # teto de itens guardados na sessao (memoria)
 
 # 2. CSS Customizado para Dark Mode Profissional
 st.markdown("""
@@ -245,6 +247,25 @@ def _file_uid(file) -> str:
     return hashlib.md5(base.encode("utf-8")).hexdigest()[:10]
 
 
+@st.cache_data(show_spinner=False, max_entries=16)
+def _converter_bytes(dados: bytes, extensao: str) -> str:
+    """MarkItDown cacheado por conteudo: rerun do Streamlit nao reconverte o mesmo arquivo."""
+    md = MarkItDown()
+    with tempfile.NamedTemporaryFile(delete=False, suffix=extensao) as tmp:
+        tmp.write(dados)
+        tmp_path = tmp.name
+    try:
+        return md.convert(tmp_path).text_content or ""
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+
+@st.cache_data(show_spinner=False, max_entries=32)
+def _converter_md_cache(texto: str, formato: str) -> bytes:
+    return convert_md(texto, formato)
+
+
 def _build_zip(historico: list) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -285,8 +306,11 @@ if modo == MODO_PARA_MD:
         key="uploader_para_md",
     ) or []
 
+if len(uploaded_files) > MAX_ARQUIVOS:
+    st.warning(f"⚠️ Só os primeiros {MAX_ARQUIVOS} arquivos serão convertidos (vieram {len(uploaded_files)}).")
+    uploaded_files = uploaded_files[:MAX_ARQUIVOS]
+
 if uploaded_files:
-    md = MarkItDown()
 
     for file in uploaded_files:
         uid = _file_uid(file)
@@ -305,16 +329,10 @@ if uploaded_files:
 
         extensao = os.path.splitext(file.name)[1].lower()
 
-        # Salvamento temporário do arquivo
-        with tempfile.NamedTemporaryFile(delete=False, suffix=extensao) as tmp:
-            tmp.write(file.getvalue())
-            tmp_path = tmp.name
-
-        # Feedback visual com progresso/spinner
+        # Feedback visual com progresso/spinner (conversao cacheada por conteudo)
         with st.spinner(f"Convertendo {file.name}..."):
             try:
-                result = md.convert(tmp_path)
-                conteudo_md = result.text_content or ""
+                conteudo_md = _converter_bytes(file.getvalue(), extensao)
 
                 if not conteudo_md.strip():
                     st.warning(
@@ -349,7 +367,7 @@ if uploaded_files:
                 with col2:
                     st.download_button(
                         label="📋 Baixar .txt",
-                        data=conteudo_md,
+                        data=convert_md(conteudo_md, "txt"),
                         file_name=f"{nome_base}.txt",
                         mime="text/plain",
                         key=f"txt_{uid}",
@@ -360,18 +378,16 @@ if uploaded_files:
                     st.session_state.historico.append(
                         {"uid": uid, "nome": file.name, "conteudo": conteudo_md}
                     )
+                    st.session_state.historico = st.session_state.historico[-MAX_HISTORICO:]
 
             except Exception as e:
                 st.error(f"Erro ao converter {file.name}: {str(e)}")
-            finally:
-                if os.path.exists(tmp_path):
-                    os.remove(tmp_path)
 
 # 8. Sentido reverso: .md → PDF/DOCX/PPTX/XLSX/XLS/CSV/JSON/XML/HTML/TXT
 if modo != MODO_PARA_MD:
     st.caption(
         "Envie arquivos `.md`: para cada um, escolha o formato de saída e baixe. "
-        "CSV/planilhas usam as tabelas do Markdown (sem tabela, uma coluna por bloco de texto); "
+        "CSV usa a primeira tabela, XLSX/XLS uma aba por tabela (sem tabela, uma coluna por bloco de texto); "
         "JSON/XML são a estrutura (títulos, parágrafos, listas, tabelas, código); "
         "no PPTX, títulos `#`/`##` viram slides."
     )
@@ -381,6 +397,10 @@ if modo != MODO_PARA_MD:
         accept_multiple_files=True,
         key="uploader_de_md",
     ) or []
+
+    if len(arquivos_md) > MAX_ARQUIVOS:
+        st.warning(f"⚠️ Só os primeiros {MAX_ARQUIVOS} arquivos serão convertidos (vieram {len(arquivos_md)}).")
+        arquivos_md = arquivos_md[:MAX_ARQUIVOS]
 
     for file in arquivos_md:
         uid = _file_uid(file)
@@ -417,7 +437,7 @@ if modo != MODO_PARA_MD:
 
         with st.spinner(f"Convertendo {file.name} para {ext_saida}..."):
             try:
-                dados_saida = convert_md(texto_md, formato)
+                dados_saida = _converter_md_cache(texto_md, formato)
             except Exception as e:
                 st.error(f"Erro ao converter {file.name}: {str(e)}")
                 continue
@@ -438,6 +458,7 @@ if modo != MODO_PARA_MD:
                 {"uid": uid_saida, "nome": file.name, "saida": f"{nome_base}{ext_saida}",
                  "dados": dados_saida, "ext": ext_saida}
             )
+            st.session_state.historico = st.session_state.historico[-MAX_HISTORICO:]
 
 # Display do Histórico na Sidebar + ações globais
 if st.session_state.historico:
@@ -458,7 +479,12 @@ if st.session_state.historico:
             st.session_state.historico = []
             st.rerun()
     with col_h2:
-        zip_bytes = _build_zip(st.session_state.historico)
+        # ZIP so recompila quando o historico muda (nao a cada rerun)
+        chave_zip = tuple(h.get("uid") for h in st.session_state.historico)
+        if st.session_state.get("_zip_chave") != chave_zip:
+            st.session_state["_zip_bytes"] = _build_zip(st.session_state.historico)
+            st.session_state["_zip_chave"] = chave_zip
+        zip_bytes = st.session_state["_zip_bytes"]
         st.sidebar.download_button(
             label="📦 Tudo .zip",
             data=zip_bytes,

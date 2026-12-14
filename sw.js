@@ -10,7 +10,6 @@ const CORE = [
   "assets/fonts/jetbrains-mono-latin.woff2",
   "site.webmanifest",
   "favicon.svg",
-  "logo.svg",
 ];
 
 self.addEventListener("install", (event) => {

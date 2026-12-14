@@ -59,6 +59,8 @@ def main() -> int:
     meta = grupo(r'<meta name="asset-v" content="([\w.-]+)"', html)
     swv = grupo(r'const VERSION = "([\w.-]+)"', sw)
     checar(bool(meta) and meta == swv, f"meta asset-v == SW VERSION ({meta} / {swv})")
+    fav_v = grupo(r'favicon\.svg\?v=([\w.-]+)', html)
+    checar(fav_v == meta, f"favicon ?v= acompanha asset-v ({fav_v})")
 
     print("Manifest")
     manifest = json.loads(ler_rel("site.webmanifest"))

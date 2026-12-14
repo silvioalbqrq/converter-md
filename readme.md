@@ -41,7 +41,7 @@ negrito/itálico/código/link inline).
 | `.docx` | Estilos de título/lista, tabela com grade, links clicáveis |
 | `.pptx` | Títulos `#`/`##` viram slides; 1 tabela por slide (texto puro nas células) |
 | `.xlsx` / `.xls` | Uma aba por tabela do Markdown (sem tabela: aba única, 1 coluna). `.xls` é o formato legado (máx. 65.536 linhas/aba) |
-| `.csv` | Delimitador `;` + BOM UTF-8 (abre direto no Excel pt-BR); usa as tabelas do documento |
+| `.csv` | Delimitador `;` + BOM UTF-8 (abre direto no Excel pt-BR); usa a primeira tabela do documento (planilhas usam uma aba por tabela) |
 | `.json` / `.xml` | Estrutura do documento: títulos, parágrafos, listas, tabelas e blocos de código (texto puro, sem formatação inline) |
 | `.html` / `.txt` | Página autônoma com CSS mínimo / texto sem sintaxe Markdown |
 
@@ -91,7 +91,8 @@ node --check sw.js && python -m py_compile app.py md_convert.py
 python scripts/test_dados.py
 pip install python-docx python-pptx openpyxl reportlab xlwt   # só para o teste reverso
 python scripts/test_conversao_md.py
-# CI (.github/workflows/ci.yml): sintaxe + os dois testes acima
+pip install streamlit && python scripts/test_app_smoke.py   # executa o app.py nos dois modos
+# CI (.github/workflows/ci.yml): sintaxe + os tres testes acima
 ```
 
 ## 🗃️ Versão de cache (landing)

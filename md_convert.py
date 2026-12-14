@@ -7,8 +7,8 @@ Libs pesadas (docx/pptx/openpyxl/reportlab/xlwt) sao importadas dentro de cada
 funcao: importar este modulo nao exige nenhuma delas.
 
 Limitacoes conhecidas (Markdown basico): sem Setext, sem imagens (vira o texto
-alternativo), sem HTML embutido, sem aninhamento de listas nem negrito/italico
-aninhados. No PDF, caracteres fora do Latin-1 (emoji etc.) viram "?".
+alternativo), sem HTML embutido, sem listas aninhadas; italico dentro de negrito
+achata para negrito. No PDF, caracteres fora do Latin-1 (emoji etc.) viram "?".
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ _INLINE_RE = re.compile(
     r"(?P<img>!\[(?P<img_alt>[^\]]*)\]\([^)]*\))"
     r"|(?P<link>\[(?P<link_text>[^\]]+)\]\((?P<link_url>[^)]+)\))"
     r"|(?P<code>`[^`]+`)"
-    r"|(?P<bold>\*\*[^*]+\*\*|__[^_]+__)"
+    r"|(?P<bold>\*\*(?:[^*]|\*(?!\*))+\*\*|__[^_]+__)"
     r"|(?P<italic>\*[^*]+\*|_[^_]+_)"
 )
 
@@ -51,13 +51,21 @@ def _tokens(raw: str):
         if m.group("img") is not None:
             out.append(("texto", m.group("img_alt"), ""))
         elif m.group("link") is not None:
-            out.append(("link", m.group("link_text"), m.group("link_url").split()[0]))
+            url = m.group("link_url").split()[0]
+            esquema = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", url)
+            if esquema and esquema.group(1).lower() not in ("http", "https", "mailto"):
+                out.append(("texto", m.group("link_text"), ""))  # esquema nao permitido: so o texto
+            else:
+                out.append(("link", m.group("link_text"), url))
         elif m.group("code") is not None:
             out.append(("codigo", m.group("code")[1:-1], ""))
         elif m.group("bold") is not None:
-            out.append(("negrito", m.group("bold")[2:-2], ""))
+            # Negrito pode conter italico/codigo/link: achata mantendo codigo/link, resto vira negrito
+            for tipo, texto, url in _tokens(m.group("bold")[2:-2]):
+                out.append((tipo if tipo in ("codigo", "link") else "negrito", texto, url))
         else:
-            out.append(("italico", m.group("italic")[1:-1], ""))
+            for tipo, texto, url in _tokens(m.group("italic")[1:-1]):
+                out.append((tipo if tipo in ("codigo", "link") else "italico", texto, url))
         pos = m.end()
     if pos < len(raw):
         out.append(("texto", raw[pos:], ""))
@@ -122,15 +130,17 @@ def parse_markdown(texto: str) -> list:
         linha = linhas[i]
         stripped = linha.strip()
 
-        if stripped.startswith("```"):  # bloco de codigo cercado
+        cerca = re.match(r"^(`{3,})([^`]*)$", stripped)
+        if cerca:  # bloco de codigo cercado (fecha so com cerca do mesmo tamanho ou maior)
             flush_para()
+            tam = len(cerca.group(1))
             codigo, i = [], i + 1
-            while i < len(linhas) and not linhas[i].strip().startswith("```"):
+            while i < len(linhas) and not re.match(rf"^`{{{tam},}}\s*$", linhas[i].strip()):
                 codigo.append(linhas[i])
                 i += 1
             i += 1  # pula o fechamento (ou EOF)
             blocos.append({"tipo": "codigo", "texto": "\n".join(codigo),
-                           "linguagem": stripped[3:].strip()})
+                           "linguagem": cerca.group(2).strip().split()[0] if cerca.group(2).strip() else ""})
             continue
 
         m = re.match(r"^(#{1,6})\s+(.*?)\s*#*\s*$", stripped)
@@ -140,10 +150,11 @@ def parse_markdown(texto: str) -> list:
             i += 1
             continue
 
-        # Tabela GFM: linha com | seguida de linha separadora |---|---|
-        if "|" in linha and i + 1 < len(linhas) and re.match(r"^[\s|:\-]+$", linhas[i + 1].strip()) and "-" in linhas[i + 1]:
+        # Tabela GFM: separador com o mesmo numero de celulas do cabecalho, so tracejado
+        cabecalho = _celulas(linha) if "|" in linha else []
+        separador = _celulas(linhas[i + 1]) if i + 1 < len(linhas) else []
+        if cabecalho and len(separador) == len(cabecalho) and all(re.fullmatch(r":?-+:?", c) for c in separador):
             flush_para()
-            cabecalho = _celulas(linha)
             corpo, i = [], i + 2
             while i < len(linhas) and linhas[i].strip() and "|" in linhas[i]:
                 cel = _celulas(linhas[i])
@@ -240,15 +251,19 @@ def para_html(blocos) -> bytes:
     return documento.encode("utf-8")
 
 
+def _segura_celula(valor: str) -> str:
+    """Celula iniciada por =/+/-/@ vira formula no Excel: prefixa ' p/ ficar texto."""
+    return "'" + valor if valor.lstrip(" \t")[:1] in ("=", "+", "-", "@") else valor
+
+
 def _linhas_dados(blocos):
-    """Linhas p/ CSV/planilha: todas as tabelas; sem tabela, uma linha por bloco de texto."""
+    """Linhas p/ CSV: so a primeira tabela; sem tabela, uma linha por bloco de texto."""
     tabelas = [b for b in blocos if b["tipo"] == "tabela"]
     if tabelas:
-        linhas = []
-        for t in tabelas:
-            linhas.append([inline_plain(c) for c in t["cabecalho"]])
-            linhas += [[inline_plain(c) for c in l] for l in t["linhas"]]
-        return linhas
+        t = tabelas[0]
+        linhas = [[inline_plain(c) for c in t["cabecalho"]]]
+        linhas += [[inline_plain(c) for c in l] for l in t["linhas"]]
+        return [[_segura_celula(c) for c in l] for l in linhas]
     linhas = []
     for b in blocos:
         if b["tipo"] in ("titulo", "paragrafo"):
@@ -257,7 +272,7 @@ def _linhas_dados(blocos):
             linhas += [[inline_plain(i)] for i in b["itens"]]
         elif b["tipo"] == "codigo":
             linhas += [[l] for l in b["texto"].split("\n") if l.strip()]
-    return linhas
+    return [[_segura_celula(c) for c in l] for l in linhas]
 
 
 def para_csv(blocos) -> bytes:
@@ -318,8 +333,8 @@ def _folhas(blocos):
     """(nome, linhas) por planilha: uma aba por tabela; sem tabela, aba unica 'Texto'."""
     tabelas = [b for b in blocos if b["tipo"] == "tabela"]
     if tabelas:
-        return [(f"Tabela {n}", [[inline_plain(c) for c in t["cabecalho"]]] +
-                 [[inline_plain(c) for c in l] for l in t["linhas"]])
+        return [(f"Tabela {n}", [[_segura_celula(inline_plain(c)) for c in t["cabecalho"]]] +
+                 [[_segura_celula(inline_plain(c)) for c in l] for l in t["linhas"]])
                 for n, t in enumerate(tabelas, 1)]
     return [("Texto", _linhas_dados(blocos))]
 
@@ -410,7 +425,6 @@ def para_docx(blocos) -> bytes:
             p = doc.add_paragraph()
             run = p.add_run(b["texto"])
             run.font.name = "Courier New"
-            run.font.size = doc.styles["Normal"].font.size
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()
@@ -443,8 +457,9 @@ def para_pptx(blocos) -> bytes:
     for secao in secoes:
         topicos = [v for k, v in secao["itens"] if k == "topico"]
         tabelas = [v for k, v in secao["itens"] if k == "tabela"]
+        paginas = (len(topicos) + 7) // 8  # teto de itens/8, sem pagina vazia no fim
         titulos = [secao["titulo"]] + [f"{secao['titulo']} ({n})"
-                                       for n in range(2, len(topicos) // 8 + 2)] if topicos else [secao["titulo"]]
+                                       for n in range(2, paginas + 1)] if topicos else [secao["titulo"]]
         for pagina, titulo_slide in enumerate(titulos):
             slide = prs.slides.add_slide(prs.slide_layouts[1])
             slide.shapes.title.text = titulo_slide
